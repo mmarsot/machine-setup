@@ -23,6 +23,10 @@ assert_eq "FM_HOME is set" "$(login 'echo $FM_HOME')" "$HOME/firstmate"
 assert_eq "FM_BACKEND is herdr" "$(login 'echo $FM_BACKEND')" "herdr"
 assert_eq "an interactive non-login shell sees FM_HOME" "$(env -i HOME="$HOME" USER="$(id -un)" PATH=/usr/bin:/bin bash -ic 'echo $FM_HOME' 2>/dev/null | tail -1)" "$HOME/firstmate"
 
+# Rootless Docker's packages are there, and no account was given the docker group.
+assert_eq "docker compose is installed" "$(docker compose version >/dev/null 2>&1 && echo yes || echo no)" "yes"
+assert_eq "nobody is in the docker group" "$(getent group docker | cut -d: -f4)" ""
+
 # A pre-existing ~/.bashrc was kept, not clobbered.
 assert_eq "the stock .bashrc was backed up" "$(test -e "$HOME/.bashrc.hm-backup" && echo yes || echo no)" "yes"
 
