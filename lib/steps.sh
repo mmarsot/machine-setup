@@ -14,7 +14,7 @@
 # Order matters: everything that installs without a person comes first, so the
 # owner answers every question once, walks away, and returns for the logins.
 # The root steps come first, together, while the sudo password is still cached.
-MS_STEPS="apt-prereqs chrome bitwarden nix home claude-code axi-tools herdr treehouse no-mistakes firstmate git-identity chrome-signin bitwarden-signin bitwarden-extension vault-env github-auth launch"
+MS_STEPS="apt-prereqs chrome bitwarden docker nix home claude-code axi-tools herdr treehouse no-mistakes firstmate git-identity chrome-signin bitwarden-signin bitwarden-extension vault-env github-auth launch"
 
 FM_HOME="${FM_HOME:-$HOME/firstmate}"
 MS_STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/machine-setup"
@@ -113,6 +113,16 @@ flags_bitwarden() { :; }
 sudo_bitwarden()  { echo install-bitwarden.sh; }
 check_bitwarden() { dpkg -s bitwarden >/dev/null 2>&1 || [ -x /opt/Bitwarden/bitwarden ]; }
 run_bitwarden()   { run_sudo install-bitwarden.sh; }
+
+# --------------------------------------------------------------------- docker
+desc_docker()  { echo "Set up rootless Docker with Compose for your account (no docker group)"; }
+deps_docker()  { echo apt-prereqs; }
+flags_docker() { echo skippable; }
+sudo_docker()  { echo install-docker.sh; }
+check_docker() { "$MS_REPO/scripts/setup-rootless-docker.sh" --check; }
+# Either script exits 10 when this machine cannot have it (no systemd user
+# session, or Docker from download.docker.com), which counts as a skip.
+run_docker()   { run_sudo install-docker.sh; run "$MS_REPO/scripts/setup-rootless-docker.sh"; }
 
 # ---------------------------------------------------------------- claude-code
 desc_claude_code()  { echo "Install Claude Code with its own installer"; }
