@@ -8,7 +8,7 @@
 # without a password.
 #
 #   sudo sudo/install-docker.sh [account]     default account: whoever ran sudo
-#   exit 10: Docker from download.docker.com is installed; nothing was changed
+#   exit 11: Docker from download.docker.com is installed; nothing was changed
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 # shellcheck source=sudo/_common.sh
@@ -31,7 +31,7 @@ installed() { [ "$(dpkg-query -W -f='${Status}' "$1" 2>/dev/null)" = "install ok
 # Upstream's packages and Ubuntu's own the same files, so they cannot be mixed.
 if installed docker-ce; then
   echo "Docker from download.docker.com (docker-ce) is installed; this script only supports Ubuntu's docker.io. Nothing was changed."
-  exit 10
+  exit 11
 fi
 
 # rootlesskit makes the private namespace (Ubuntu's apparmor package already

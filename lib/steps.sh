@@ -5,7 +5,8 @@
 #   deps_<id>   space-separated ids of the steps it needs (all listed earlier)
 #   flags_<id>  words: interactive (needs a person: skipped by --unattended),
 #               display (needs a graphical session), always (never marked done),
-#               skippable (its run_ may exit MS_EXIT_SKIPPED when the owner skips it)
+#               skippable (its run_ may exit MS_EXIT_SKIPPED when the owner skips it,
+#               or MS_EXIT_UNAVAILABLE when this machine cannot have it)
 #   sudo_<id>   (optional) the sudo/ script the step runs as root
 #   check_<id>  return 0 when the step is already satisfied on this machine
 #   run_<id>    do the work; every change goes through run / run_sh / run_sudo
@@ -21,6 +22,7 @@ MS_STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/machine-setup"
 MS_ENV_DEFAULT="${XDG_CONFIG_HOME:-$HOME/.config}/machine-setup/env"
 
 MS_EXIT_SKIPPED=10 # a step's run_ exits with this when the owner chose to skip it
+MS_EXIT_UNAVAILABLE=11 # or with this when the machine cannot have it (it says why)
 
 fn_id() { printf '%s' "${1//-/_}"; }
 hook() { local h; h="$1_$(fn_id "$2")"; shift 2; "$h" "$@"; }
@@ -120,7 +122,7 @@ deps_docker()  { echo apt-prereqs; }
 flags_docker() { echo skippable; }
 sudo_docker()  { echo install-docker.sh; }
 check_docker() { "$MS_REPO/scripts/setup-rootless-docker.sh" --check; }
-# Either script exits 10 when this machine cannot have it (no systemd user
+# Either script exits 11 when this machine cannot have it (no systemd user
 # session, or Docker from download.docker.com), which counts as a skip.
 run_docker()   { run_sudo install-docker.sh; run "$MS_REPO/scripts/setup-rootless-docker.sh"; }
 
@@ -426,9 +428,11 @@ execute() {
     ( set -euo pipefail; hook run "$id" )
     rc=$?
     set -e
-    if [ "$rc" -eq "$MS_EXIT_SKIPPED" ] && csv_has "$(hook flags "$id" | tr ' ' ',')" skippable; then
-      set_status "$id" "skipped:skipped by you"
-      continue
+    if csv_has "$(hook flags "$id" | tr ' ' ',')" skippable; then
+      case "$rc" in
+        "$MS_EXIT_SKIPPED") set_status "$id" "skipped:skipped by you"; continue ;;
+        "$MS_EXIT_UNAVAILABLE") set_status "$id" "skipped:not possible here, see above"; continue ;;
+      esac
     fi
     if [ "$rc" -ne 0 ]; then
       set_status "$id" "failed"

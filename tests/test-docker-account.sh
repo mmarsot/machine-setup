@@ -82,7 +82,7 @@ assert_eq "a context the owner chose stays current" "$(cat "$work/state/current"
 account_machine
 fake systemctl 'exit 1'
 setup
-assert_eq "no systemd user session is a skip" "$rc" "10"
+assert_eq "no systemd user session is a skip" "$rc" "11"
 assert_eq "and nothing is written" "$(test -e "$work/home/.config" && echo yes || echo no)" "no"
 
 # Protects: missing packages and a blocked namespace are explained, not worked around.

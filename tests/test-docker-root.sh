@@ -65,7 +65,7 @@ assert_contains "a fresh machine gets Docker too" "$(calls_made)" \
 # Protects: upstream's Docker is never mixed with Ubuntu's.
 root_machine docker-ce
 install_docker captain
-assert_eq "docker-ce is a skip" "$rc" "10"
+assert_eq "docker-ce is a skip" "$rc" "11"
 assert_not_contains "and nothing is installed" "$(calls_made)" "apt-get"
 
 # Protects: the daemon is never set up for root or for nobody.

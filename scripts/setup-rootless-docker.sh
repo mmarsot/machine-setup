@@ -6,7 +6,7 @@
 #
 #   scripts/setup-rootless-docker.sh           set it up
 #   scripts/setup-rootless-docker.sh --check   exit 0 if it is already set up
-#   exit 10: this shell has no systemd user session, so nothing was set up
+#   exit 11: this shell has no systemd user session, so nothing was set up
 set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 
@@ -128,7 +128,7 @@ main() {
 
   if ! systemctl --user show-environment >/dev/null 2>&1; then
     echo "No systemd user session here; run scripts/setup-rootless-docker.sh later from a desktop session."
-    exit 10
+    exit 11
   fi
   local launcher program
   for program in docker dockerd rootlesskit slirp4netns newuidmap; do
