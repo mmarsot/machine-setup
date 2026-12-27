@@ -238,6 +238,14 @@ out="$( MS_STATE_DIR="$work/state" HOME="$home" bash -c '
   get_status fake; echo; [ -e "$(marker fake)" ] && echo marked || echo unmarked' )"
 assert_contains "exit 10 from a skippable step is a skip, not a failure" "$out" "skipped:skipped by you"
 assert_contains "a skipped step is not marked done" "$out" "unmarked"
+# Protects: a step this machine cannot have is not reported as the owner's choice.
+out="$( MS_STATE_DIR="$work/state" HOME="$home" bash -c '
+  . "'"$REPO_ROOT"'/lib/ui.sh"; . "'"$REPO_ROOT"'/lib/steps.sh"
+  MS_STEPS=fake; MS_RUN_DIR="$(mktemp -d)"
+  desc_fake() { echo fake; }; deps_fake() { :; }; flags_fake() { echo skippable; }; run_fake() { return 11; }
+  set_status fake planned; execute >/dev/null 2>&1
+  get_status fake' )"
+assert_eq "exit 11 is a skip that does not blame the owner" "$out" "skipped:not possible here, see above"
 out="$( MS_STATE_DIR="$work/state" HOME="$home" bash -c '
   . "'"$REPO_ROOT"'/lib/ui.sh"; . "'"$REPO_ROOT"'/lib/steps.sh"
   MS_STEPS=fake; MS_RUN_DIR="$(mktemp -d)"

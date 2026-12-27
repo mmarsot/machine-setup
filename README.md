@@ -1,6 +1,6 @@
 # machine-setup
 
-One script that sets up a fresh Ubuntu 26.04 machine for agentic development: Claude Code, firstmate, no-mistakes, herdr and the axi tools, on a Nix + Home Manager base, plus Google Chrome and Bitwarden. See [STRATEGY.md](STRATEGY.md) for the vision and scope.
+One script that sets up a fresh Ubuntu 26.04 machine for agentic development: Claude Code, firstmate, no-mistakes, herdr and the axi tools, on a Nix + Home Manager base, plus Google Chrome, Bitwarden and [rootless Docker](docs/docker.md). See [STRATEGY.md](STRATEGY.md) for the vision and scope.
 
 ## Install
 
